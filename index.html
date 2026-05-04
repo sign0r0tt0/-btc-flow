@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BTC FLOW</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+–bg: #0a0c0f;
+–panel: #0f1217;
+–border: #1c2030;
+–border2: #242c3d;
+–green: #0aff6f;
+–red: #ff3355;
+–yellow: #f5c518;
+–blue: #4da3ff;
+–purple: #a78bfa;
+–text: #9baabf;
+–text2: #c8d8f0;
+–white: #e8eef8;
+–dim: #3a4a5e;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+background: var(–bg);
+color: var(–text2);
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 12px;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+.topbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 14px;
+border-bottom: 1px solid var(–border);
+background: var(–panel);
+position: sticky;
+top: 0;
+z-index: 100;
+}
+
+.logo { font-size: 14px; font-weight: 700; color: var(–white); letter-spacing: 1px; }
+.logo span { color: var(–green); }
+
+.live-ind { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(–dim); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(–green); animation: blink 1.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.price-block { text-align: right; }
+.price-main { font-size: 17px; font-weight: 700; color: var(–white); }
+.price-change { font-size: 11px; font-weight: 600; }
+
+.main { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box { background: var(–panel); border: 1px solid var(–border); padding: 10px; border-radius: 3px; }
+.stat-label { font-size: 9px; color: var(–dim); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+.stat-val { font-size: 13px; font-weight: 700; color: var(–white); }
+.stat-sub { font-size: 9px; margin-top: 3px; color: var(–dim); }
+
+/* SENTIMENT */
+.sent-panel { background: var(–panel); border: 1px solid var(–border); border-radius: 3px; padding: 10px; }
+.sent-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sent-label { font-size: 9px; color: var(–dim); letter-spacing: 1.5px; text-transform: uppercase; }
+.sent-val { font-size: 12px; font-weight: 700; }
+.sent-track { height: 3px; background: var(–border); border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+.sent-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease, background 0.5s; }
+.sent-ticks { display: flex; justify-content: space-between; font-size: 9px; color: var(–dim); }
+
+/* VOL BARS */
+.vol-panel { background: var(–panel); border: 1px solid var(–border); border-radius: 3px; padding: 10px; }
+.vol-title { font-size: 9px; color: var(–dim); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 9px; }
+.vol-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.vol-row:last-child { margin-bottom: 0; }
+.vol-src { font-size: 10px; color: var(–text); min-width: 28px; }
+.vol-track { flex: 1; height: 4px; background: var(–border); border-radius: 2px; overflow: hidden; }
+.vol-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+.vol-amt { font-size: 10px; font-weight: 600; color: var(–white); min-width: 62px; text-align: right; }
+
+/* SECTION */
+.sec-head {
+display: flex; align-items: center; justify-content: space-between;
+padding: 8px 10px;
+background: var(–panel); border: 1px solid var(–border);
+border-bottom: none; border-radius: 3px 3px 0 0;
+}
+.sec-title { font-size: 10px; font-weight: 600; color: var(–text); letter-spacing: 2px; text-transform: uppercase; }
+.sec-badge { font-size: 9px; padding: 2px 7px; border-radius: 2px; letter-spacing: 1px; font-weight: 600; }
+.badge-g { background: rgba(10,255,111,0.1); color: var(–green); }
+.badge-b { background: rgba(77,163,255,0.1); color: var(–blue); }
+.badge-r { background: rgba(255,51,85,0.1); color: var(–red); }
+.badge-p { background: rgba(167,139,250,0.1); color: var(–purple); }
+
+/* TABLE */
+.tbl { background: var(–panel); border: 1px solid var(–border); border-radius: 0 0 3px 3px; overflow: hidden; }
+.tbl-head { display: grid; padding: 5px 10px; border-bottom: 1px solid var(–border); font-size: 9px; color: var(–dim); letter-spacing: 1px; }
+.tbl-head-4 { grid-template-columns: 50px 1fr 90px 46px; }
+.tbl-head-liq { grid-template-columns: 54px 1fr 85px 62px; }
+.tbl-list { max-height: 240px; overflow-y: auto; }
+.tbl-list::-webkit-scrollbar { width: 2px; }
+.tbl-list::-webkit-scrollbar-thumb { background: var(–border2); }
+
+.row4 { display: grid; grid-template-columns: 50px 1fr 90px 46px; padding: 6px 10px; border-bottom: 1px solid rgba(28,32,48,0.6); align-items: center; animation: fadeRow 0.25s ease; }
+.row-liq { display: grid; grid-template-columns: 54px 1fr 85px 62px; padding: 6px 10px; border-bottom: 1px solid rgba(28,32,48,0.6); align-items: center; animation: fadeRow 0.25s ease; }
+@keyframes fadeRow { from{opacity:0;transform:translateY(-3px)} to{opacity:1;transform:translateY(0)} }
+
+.side-tag { font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 2px; text-align: center; width: 42px; }
+.buy-tag { background: rgba(10,255,111,0.12); color: var(–green); }
+.sell-tag { background: rgba(255,51,85,0.12); color: var(–red); }
+.long-liq { background: rgba(255,51,85,0.12); color: var(–red); }
+.short-liq { background: rgba(10,255,111,0.12); color: var(–green); }
+
+.col-price { font-weight: 600; color: var(–white); font-size: 11px; }
+.col-size { text-align: right; font-size: 11px; position: relative; }
+.col-bar { position: absolute; right: 0; top: 0; bottom: 0; opacity: 0.09; border-radius: 1px; }
+.col-txt { position: relative; z-index: 1; }
+.col-time { text-align: right; font-size: 10px; color: var(–dim); }
+.col-usd { text-align: right; font-size: 11px; font-weight: 600; }
+.usd-big { color: var(–yellow); }
+
+.empty-row { padding: 18px 10px; text-align: center; color: var(–dim); font-size: 11px; }
+
+/* ERROR */
+.err { background: rgba(255,51,85,0.08); border: 1px solid rgba(255,51,85,0.2); padding: 8px 10px; border-radius: 3px; font-size: 11px; color: var(–red); display: none; }
+
+/* FOOTER */
+.footer { padding: 10px 14px; border-top: 1px solid var(–border); display: flex; align-items: center; justify-content: space-between; }
+.upd-time { font-size: 10px; color: var(–dim); }
+.ref-btn { background: transparent; border: 1px solid var(–border2); color: var(–text); font-family: ‘IBM Plex Mono’, monospace; font-size: 10px; padding: 6px 14px; cursor: pointer; border-radius: 2px; letter-spacing: 1px; transition: all 0.15s; }
+.ref-btn:hover, .ref-btn:active { border-color: var(–green); color: var(–green); }
+.ref-btn:disabled { opacity: 0.4; }
+</style>
+
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">BTC<span>FLOW</span></div>
+  <div class="live-ind"><div class="live-dot"></div>LIVE</div>
+  <div class="price-block">
+    <div class="price-main" id="topPrice">—</div>
+    <div class="price-change" id="topChange">—</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="err" id="errMsg"></div>
+
+  <!-- STATS -->
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-label">VOL 24H</div>
+      <div class="stat-val" id="sVol">—</div>
+      <div class="stat-sub">BYBIT PERP</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">FUNDING</div>
+      <div class="stat-val" id="sFund">—</div>
+      <div class="stat-sub" id="sFundSub">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">OI BYBIT</div>
+      <div class="stat-val" id="sOI">—</div>
+      <div class="stat-sub">PERP</div>
+    </div>
+  </div>
+
+  <!-- BUY/SELL PRESSURE -->
+
+  <div class="sent-panel">
+    <div class="sent-top">
+      <div class="sent-label">BUY / SELL PRESSURE</div>
+      <div class="sent-val" id="sentVal" style="color:var(--dim)">—</div>
+    </div>
+    <div class="sent-track"><div class="sent-fill" id="sentFill" style="width:50%;background:var(--dim)"></div></div>
+    <div class="sent-ticks"><span>SELL</span><span>50%</span><span>BUY</span></div>
+  </div>
+
+  <!-- VOLUME FONTI -->
+
+  <div class="vol-panel">
+    <div class="vol-title">VOLUME AGGREGATO</div>
+    <div class="vol-row">
+      <div class="vol-src">BYB</div>
+      <div class="vol-track"><div class="vol-fill" id="vfB" style="background:var(--yellow);width:0%"></div></div>
+      <div class="vol-amt" id="vaB">—</div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-src">HL</div>
+      <div class="vol-track"><div class="vol-fill" id="vfH" style="background:var(--purple);width:0%"></div></div>
+      <div class="vol-amt" id="vaH">—</div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-src">TOT</div>
+      <div class="vol-track"><div class="vol-fill" id="vfT" style="background:var(--blue);width:100%"></div></div>
+      <div class="vol-amt" id="vaT">—</div>
+    </div>
+  </div>
+
+  <!-- HL LARGE TRADES -->
+
+  <div class="sec-head">
+    <div class="sec-title">HYPERLIQUID — WHALE TRADES BTC</div>
+    <div class="sec-badge badge-p" id="hlBadge">≥0.5 BTC</div>
+  </div>
+  <div class="tbl">
+    <div class="tbl-head tbl-head-4">
+      <span>SIDE</span><span>PREZZO</span><span style="text-align:right">SIZE</span><span style="text-align:right">AGO</span>
+    </div>
+    <div class="tbl-list" id="hlList"><div class="empty-row">Caricamento...</div></div>
+  </div>
+
+  <!-- BYBIT TRADES -->
+
+  <div class="sec-head">
+    <div class="sec-title">BYBIT — TRADES RECENTI BTC</div>
+    <div class="sec-badge badge-b" id="bbBadge">—</div>
+  </div>
+  <div class="tbl">
+    <div class="tbl-head tbl-head-4">
+      <span>SIDE</span><span>PREZZO</span><span style="text-align:right">USD</span><span style="text-align:right">AGO</span>
+    </div>
+    <div class="tbl-list" id="bbList"><div class="empty-row">Caricamento...</div></div>
+  </div>
+
+  <!-- LIQUIDAZIONI -->
+
+  <div class="sec-head">
+    <div class="sec-title">LIQUIDAZIONI — BYBIT PERP</div>
+    <div class="sec-badge badge-r" id="liqBadge">LIVE</div>
+  </div>
+  <div class="tbl">
+    <div class="tbl-head tbl-head-liq">
+      <span>TIPO</span><span>PREZZO</span><span style="text-align:right">SIZE</span><span style="text-align:right">USD</span>
+    </div>
+    <div class="tbl-list" id="liqList"><div class="empty-row">Caricamento...</div></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="upd-time" id="updTime">—</div>
+  <button class="ref-btn" id="refBtn" onclick="loadAll()">↻ AGGIORNA</button>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+// Proxy pubblici CORS-anywhere — ne proviamo diversi come fallback
+const PROXIES = [
+  'https://corsproxy.io/?',
+  'https://api.allorigins.win/raw?url=',
+  'https://cors-anywhere.herokuapp.com/'
+];
+
+const MIN_HL_BTC = 0.5;
+const MAX_ROWS = 35;
+
+// ── STATO ─────────────────────────────────────────────
+let buyVolHL = 0, sellVolHL = 0;
+let buyVolBB = 0, sellVolBB = 0;
+
+// ── UTILS ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function fmtP(n) {
+  return '$' + parseFloat(n).toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1});
+}
+function fmtU(n) {
+  n = parseFloat(n);
+  if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + (n/1e3).toFixed(0) + 'K';
+  return '$' + n.toFixed(0);
+}
+function ago(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return s + 's';
+  if (s < 3600) return Math.floor(s/60) + 'm';
+  return Math.floor(s/3600) + 'h';
+}
+
+// ── FETCH CON PROXY FALLBACK ──────────────────────────
+async function fetchWithProxy(url) {
+  // Prima prova diretta
+  try {
+    const r = await fetch(url, {signal: AbortSignal.timeout(5000)});
+    if (r.ok) return r.json();
+  } catch(e) {}
+
+  // Poi proxies
+  for (const proxy of PROXIES) {
+    try {
+      const r = await fetch(proxy + encodeURIComponent(url), {signal: AbortSignal.timeout(6000)});
+      if (r.ok) {
+        const text = await r.text();
+        return JSON.parse(text);
+      }
+    } catch(e) {}
+  }
+  throw new Error('Tutti i proxy falliti per: ' + url);
+}
+
+// Hyperliquid non ha CORS problems di solito — fetch diretto
+async function fetchHL(body) {
+  const r = await fetch('https://api.hyperliquid.xyz/info', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000)
+  });
+  return r.json();
+}
+
+// ── BYBIT TICKER ──────────────────────────────────────
+async function loadBybitTicker() {
+  const url = 'https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT';
+  const d = await fetchWithProxy(url);
+  const t = d.result.list[0];
+
+  const price  = parseFloat(t.lastPrice);
+  const chg    = parseFloat(t.price24hPcnt) * 100;
+  const vol    = parseFloat(t.turnover24h);
+  const fund   = parseFloat(t.fundingRate) * 100;
+  const oi     = parseFloat(t.openInterestValue);
+
+  $('topPrice').textContent = fmtP(price);
+  $('topChange').textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+  $('topChange').style.color = chg >= 0 ? 'var(--green)' : 'var(--red)';
+
+  $('sVol').textContent = fmtU(vol);
+  $('sFund').textContent = fund.toFixed(4) + '%';
+  $('sFund').style.color = fund > 0 ? 'var(--red)' : fund < 0 ? 'var(--green)' : 'var(--text2)';
+  $('sFundSub').textContent = fund > 0.04 ? '⚠ OVER LONG' : fund < -0.02 ? '⚠ OVER SHORT' : 'NEUTRO';
+  $('sFundSub').style.color = Math.abs(fund) > 0.03 ? 'var(--yellow)' : 'var(--dim)';
+  $('sOI').textContent = fmtU(oi);
+
+  return { vol, price };
+}
+
+// ── BYBIT RECENT TRADES ───────────────────────────────
+async function loadBybitTrades() {
+  const url = 'https://api.bybit.com/v5/market/recent-trade?category=linear&symbol=BTCUSDT&limit=60';
+  const d = await fetchWithProxy(url);
+  const list = d.result.list;
+
+  buyVolBB = 0; sellVolBB = 0;
+  const trades = list.map(t => {
+    const price = parseFloat(t.price);
+    const size  = parseFloat(t.size);
+    const usd   = price * size;
+    if (t.side === 'Buy') buyVolBB += usd; else sellVolBB += usd;
+    return { side: t.side === 'Buy' ? 'B' : 'S', price, size, usd, time: parseInt(t.time) };
+  });
+
+  const maxUSD = Math.max(...trades.map(t => t.usd));
+  $('bbBadge').textContent = trades.length + ' TRADES';
+
+  $('bbList').innerHTML = trades.slice(0, MAX_ROWS).map(t => {
+    const pct = Math.round((t.usd / maxUSD) * 100);
+    const col = t.side === 'B' ? 'var(--green)' : 'var(--red)';
+    return `<div class="row4">
+      <span class="side-tag ${t.side === 'B' ? 'buy-tag' : 'sell-tag'}">${t.side === 'B' ? 'BUY' : 'SELL'}</span>
+      <span class="col-price">${fmtP(t.price)}</span>
+      <div class="col-size">
+        <div class="col-bar" style="background:${col};width:${pct}%"></div>
+        <span class="col-txt" style="color:${col}">${fmtU(t.usd)}</span>
+      </div>
+      <span class="col-time">${ago(t.time)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── HYPERLIQUID TRADES (whale filter) ────────────────
+async function loadHLTrades() {
+  const data = await fetchHL({type: 'recentTrades', coin: 'BTC'});
+
+  buyVolHL = 0; sellVolHL = 0;
+  data.forEach(t => {
+    const usd = parseFloat(t.px) * parseFloat(t.sz);
+    if (t.side === 'B') buyVolHL += usd; else sellVolHL += usd;
+  });
+
+  const whales = data
+    .map(t => ({ side: t.side, price: parseFloat(t.px), size: parseFloat(t.sz), time: parseInt(t.time) }))
+    .filter(t => t.size >= MIN_HL_BTC)
+    .sort((a,b) => b.time - a.time);
+
+  $('hlBadge').textContent = whales.length ? whales.length + ' WHALE' : 'NESSUNA';
+
+  if (!whales.length) {
+    $('hlList').innerHTML = '<div class="empty-row">Nessun trade ≥ ' + MIN_HL_BTC + ' BTC al momento</div>';
+    return;
+  }
+
+  const maxUSD = Math.max(...whales.map(t => t.price * t.size));
+  $('hlList').innerHTML = whales.slice(0, MAX_ROWS).map(t => {
+    const usd = t.price * t.size;
+    const pct = Math.round((usd / maxUSD) * 100);
+    const col = t.side === 'B' ? 'var(--green)' : 'var(--red)';
+    return `<div class="row4">
+      <span class="side-tag ${t.side === 'B' ? 'buy-tag' : 'sell-tag'}">${t.side === 'B' ? 'BUY' : 'SELL'}</span>
+      <span class="col-price">${fmtP(t.price)}</span>
+      <div class="col-size">
+        <div class="col-bar" style="background:${col};width:${pct}%"></div>
+        <span class="col-txt" style="color:${col}">${t.size.toFixed(3)} BTC <span style="color:var(--dim);font-size:10px">${fmtU(usd)}</span></span>
+      </div>
+      <span class="col-time">${ago(t.time)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── BYBIT LIQUIDATIONS ────────────────────────────────
+async function loadBybitLiqs() {
+  const url = 'https://api.bybit.com/v5/market/recent-liquidation?category=linear&symbol=BTCUSDT&limit=50';
+  try {
+    const d = await fetchWithProxy(url);
+    if (d.retCode !== 0) throw new Error(d.retMsg);
+    const list = (d.result?.list || []).sort((a,b) => parseInt(b.updatedTime) - parseInt(a.updatedTime));
+
+    if (!list.length) {
+      $('liqList').innerHTML = '<div class="empty-row">Nessuna liquidazione recente</div>';
+      return;
+    }
+
+    $('liqBadge').textContent = list.length + ' LIQ';
+    const maxUSD = Math.max(...list.map(l => parseFloat(l.price) * parseFloat(l.qty)));
+
+    $('liqList').innerHTML = list.slice(0, MAX_ROWS).map(l => {
+      const price = parseFloat(l.price);
+      const size  = parseFloat(l.qty);
+      const usd   = price * size;
+      const big   = usd >= 100000;
+      // side: Buy = long liquidated, Sell = short liquidated
+      const isLong = l.side === 'Buy';
+      return `<div class="row-liq">
+        <span class="side-tag ${isLong ? 'long-liq' : 'short-liq'}">${isLong ? 'LONG' : 'SHORT'}</span>
+        <span class="col-price">${fmtP(price)}</span>
+        <span style="text-align:right;font-size:11px">${size.toFixed(3)} BTC</span>
+        <span class="col-usd ${big ? 'usd-big' : ''}">${fmtU(usd)}${big ? ' 🔥' : ''}</span>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    $('liqList').innerHTML = `<div class="empty-row" style="color:var(--red)">Errore: ${e.message}</div>`;
+  }
+}
+
+// ── HYPERLIQUID VOLUME 24H ────────────────────────────
+async function loadHLVolume() {
+  try {
+    const data = await fetchHL({type: 'metaAndAssetCtxs'});
+    const meta = data[0], ctxs = data[1];
+    const idx = meta.universe.findIndex(u => u.name === 'BTC');
+    if (idx === -1) return 0;
+    return parseFloat(ctxs[idx].dayNtlVlm || 0);
+  } catch(e) { return 0; }
+}
+
+// ── VOLUME BARS ───────────────────────────────────────
+function renderVolBars(bybitVol, hlVol) {
+  const tot = bybitVol + hlVol;
+  if (!tot) return;
+  const bPct = Math.round((bybitVol / tot) * 100);
+  const hPct = 100 - bPct;
+  $('vfB').style.width = bPct + '%';
+  $('vaB').textContent = fmtU(bybitVol);
+  $('vfH').style.width = hPct + '%';
+  $('vaH').textContent = fmtU(hlVol);
+  $('vaT').textContent = fmtU(tot);
+}
+
+// ── SENTIMENT ─────────────────────────────────────────
+function renderSentiment() {
+  const totBuy  = buyVolHL + buyVolBB;
+  const totSell = sellVolHL + sellVolBB;
+  const tot = totBuy + totSell;
+  if (!tot) return;
+
+  const buyPct = Math.round((totBuy / tot) * 100);
+  $('sentFill').style.width = buyPct + '%';
+
+  let label, color;
+  if (buyPct >= 65)      { label = 'BULL FORTE ' + buyPct + '%'; color = 'var(--green)'; }
+  else if (buyPct >= 55) { label = 'BULLISH ' + buyPct + '%';    color = 'var(--green)'; }
+  else if (buyPct >= 45) { label = 'NEUTRO ' + buyPct + '%';     color = 'var(--yellow)';}
+  else if (buyPct >= 35) { label = 'BEARISH ' + buyPct + '%';    color = 'var(--red)';   }
+  else                   { label = 'BEAR FORTE ' + buyPct + '%'; color = 'var(--red)';   }
+
+  $('sentFill').style.background = color;
+  $('sentVal').textContent = label;
+  $('sentVal').style.color = color;
+}
+
+// ── MAIN ──────────────────────────────────────────────
+async function loadAll() {
+  const btn = $('refBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+  $('errMsg').style.display = 'none';
+
+  try {
+    // Carica ticker e HL volume in parallelo
+    const [tickerRes, hlVolRes] = await Promise.allSettled([
+      loadBybitTicker(),
+      loadHLVolume()
+    ]);
+
+    const bybitVol = tickerRes.status === 'fulfilled' ? tickerRes.value.vol : 0;
+    const hlVol    = hlVolRes.status === 'fulfilled'  ? hlVolRes.value : 0;
+
+    // Carica trades e liquidazioni in parallelo
+    await Promise.allSettled([
+      loadBybitTrades(),
+      loadHLTrades(),
+      loadBybitLiqs()
+    ]);
+
+    renderVolBars(bybitVol, hlVol);
+    renderSentiment();
+
+    $('updTime').textContent = 'Agg. ' + new Date().toLocaleTimeString('it-IT');
+
+  } catch(e) {
+    $('errMsg').style.display = 'block';
+    $('errMsg').textContent = '⚠ ' + e.message;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '↻ AGGIORNA';
+}
+
+loadAll();
+setInterval(loadAll, 15000); // auto-refresh ogni 15 secondi
+</script>
+
+</body>
+</html>
